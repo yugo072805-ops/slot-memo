@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>スロット台メモ</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<style>
+:root{
+  --main:#d7000f;
+  --main-dark:#a8000b;
+  --dark:#222;
+  --bg:#f4f4f4;
+  --line:#e2e2e2;
+  --header-h:58px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;
+  background:var(--bg);
+  color:var(--dark);
+  overflow-x:hidden;
+}
+
+/* ---------- ヘッダー ---------- */
+header{
+  background:var(--main);
+  color:#fff;
+  position:sticky;
+  top:0;
+  z-index:20;
+  box-shadow:0 2px 6px rgba(0,0,0,.15);
+}
+.hin{
+  max-width:1000px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 12px;
+  min-height:var(--header-h);
+}
+.logo{
+  font-weight:900;
+  font-size:19px;
+  cursor:pointer;
+  letter-spacing:.5px;
+  line-height:1.15;
+  white-space:nowrap;
+}
+.logo small{
+  display:block;
+  font-size:10px;
+  font-weight:normal;
+  opacity:.9;
+}
+.sp{flex:1}
+header button{
+  background:#fff;
+  color:var(--main);
+  border:none;
+  border-radius:6px;
+  padding:7px 11px;
+  font-weight:bold;
+  cursor:pointer;
+  font-size:13px;
+  white-space:nowrap;
+  min-height:36px;
+  position:relative;
+  transition:transform .1s,opacity .15s,background .2s,color .2s;
+}
+header button:active{opacity:.85;transform:scale(.97)}
+.btn-hdr-sub{
+  background:rgba(255,255,255,.18) !important;
+  color:#fff !important;
+  border:1px solid rgba(255,255,255,.55) !important;
+}
+.role{
+  font-size:11px;
+  background:rgba(0,0,0,.25);
+  padding:4px 8px;
+  border-radius:12px;
+  white-space:nowrap;
+}
+
+/* ---------- 同期ステータスバッジ ---------- */
+.save-badge{
+  font-size:11px;
+  background:rgba(255,255,255,.18);
+  padding:3px 9px;
+  border-radius:10px;
+  white-space:nowrap;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
+.save-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#4ade80;
+  display:inline-block;
+  flex-shrink:0;
+}
+.save-dot.local{background:#fbbf24}
+.save-dot.saving{background:#60a5fa;animation:pulse 1s infinite}
+.save-dot.dirty{background:#fde047}
+
+@keyframes pulse{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.5;transform:scale(.85)}
+}
+
+/* ---------- 保存ボタン強調（未保存時） ---------- */
+.btn-save-hdr{
+  background:#fff;
+  color:var(--main);
+  border:2px solid #fff !important;
+}
+.btn-save-hdr.dirty, .btn-save-inline.dirty{
+  background:#ffe500 !important;
+  color:#111 !important;
+  border-color:#ffe500 !important;
+  box-shadow:0 0 0 3px rgba(255,229,0,.45),0 2px 8px rgba(0,0,0,.2);
+  animation:savePulse 1.6s infinite;
+}
+@keyframes savePulse{
+  0%,100%{box-shadow:0 0 0 2px rgba(255,229,0,.55),0 2px 8px rgba(0,0,0,.18)}
+  50%{box-shadow:0 0 0 6px rgba(255,229,0,.2),0 2px 8px rgba(0,0,0,.18)}
+}
+.dirty-dot{
+  display:none;
+  position:absolute;
+  top:-4px;
+  right:-4px;
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  background:#d7000f;
+  border:2px solid #fff;
+}
+.btn-save-hdr.dirty .dirty-dot{display:block}
+
+/* ---------- 未保存バナー ---------- */
+.unsaved-bar{
+  background:#fff8d6;
+  border:1.5px solid #f5c400;
+  color:#4a3b00;
+  border-radius:8px;
+  padding:9px 12px;
+  margin-bottom:12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:13px;
+  font-weight:bold;
+}
+
+/* ---------- レイアウト ---------- */
+main{max-width:1000px;margin:auto;padding:12px 12px 56px}
+h2.sec{
+  font-size:16px;
+  border-left:6px solid var(--main);
+  background:#fff;
+  padding:9px 12px;
+  margin:20px 0 10px;
+  border-radius:0 6px 6px 0;
+  box-shadow:0 1px 3px rgba(0,0,0,.07);
+}
+.box{
+  background:#fff;
+  border-radius:8px;
+  padding:14px;
+  box-shadow:0 1px 4px rgba(0,0,0,.08);
+}
+
+/* ---------- 更新情報 ---------- */
+.news ul{margin:0;padding:0}
+.news li{
+  list-style:none;
+  border-bottom:1px dashed var(--line);
+  padding:11px 4px;
+  cursor:pointer;
+  line-height:1.5;
+  font-size:14px;
+  transition:background .15s;
+}
+.news li:last-child{border-bottom:none}
+.news li:active{background:#fff3f3}
+.tag{
+  display:inline-block;
+  font-size:11px;
+  background:var(--main);
+  color:#fff;
+  padding:2px 6px;
+  border-radius:4px;
+  margin-right:6px;
+  vertical-align:middle;
+}
+.date{font-size:12px;color:#777;margin-right:6px}
+.new{color:var(--main);font-weight:bold;font-size:11px;margin-left:6px}
+
+/* ---------- 登録台カードグリッド ---------- */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+  gap:12px;
+}
+.card{
+  background:#fff;
+  border-radius:8px;
+  overflow:hidden;
+  cursor:pointer;
+  box-shadow:0 1px 4px rgba(0,0,0,.1);
+  transition:transform .15s,box-shadow .15s;
+  display:flex;
+  flex-direction:column;
+}
+.card:hover{transform:translateY(-2px);box-shadow:0 5px 12px rgba(0,0,0,.14)}
+.card:active{transform:scale(.98)}
+.card .th{
+  aspect-ratio:4/3;
+  background:#ddd center/cover no-repeat;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#888;
+  font-size:12px;
+}
+.card .nm{padding:9px 9px 4px;font-weight:bold;font-size:14px;line-height:1.35}
+.card .mk{padding:0 9px 9px;font-size:11px;color:#666}
+
+/* ---------- フォーム・ボタン ---------- */
+input,textarea,select{
+  width:100%;
+  padding:10px 12px;
+  border:1px solid #ccc;
+  border-radius:6px;
+  font-size:16px; /* iOS自動ズーム防止 */
+  font-family:inherit;
+  background:#fff;
+}
+input:focus,textarea:focus{outline:none;border-color:var(--main);box-shadow:0 0 0 2px rgba(215,0,15,.15)}
+textarea{min-height:120px;resize:vertical;line-height:1.6}
+.btn{
+  background:var(--main);
+  color:#fff;
+  border:none;
+  border-radius:6px;
+  padding:10px 16px;
+  font-weight:bold;
+  cursor:pointer;
+  font-size:14px;
+  min-height:42px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  transition:opacity .15s,transform .1s,background .2s;
+}
+.btn:active{transform:scale(.97);opacity:.9}
+.btn.g{background:#666}
+.btn.w{background:#fff;color:var(--main);border:1px solid var(--main)}
+.btn.d{background:var(--dark);color:#fff}
+.btn.s{padding:6px 12px;font-size:13px;min-height:36px}
+.btn-save-inline{
+  background:var(--main);
+  color:#fff;
+  border:2px solid var(--main);
+}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+
+/* ---------- 詳細画面 ---------- */
+.dt-title{font-size:22px;font-weight:900;margin:0 0 6px;line-height:1.3}
+.dt-head{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.dt-head img{width:220px;max-width:100%;border-radius:8px;object-fit:cover}
+.dt-meta{font-size:13px;color:#666;line-height:1.5}
+.dt-desc{white-space:pre-wrap;line-height:1.7;margin:10px 0 0;font-size:15px}
+
+/* ---------- ショートカット（目次・クイックジャンプ） ---------- */
+.shortcut-bar{
+  position:sticky;
+  top:var(--header-h);
+  z-index:15;
+  background:rgba(244,244,244,.96);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  margin:12px -12px 10px;
+  padding:8px 12px;
+  border-bottom:1px solid var(--line);
+  box-shadow:0 2px 6px rgba(0,0,0,.05);
+}
+.shortcut-scroll{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  padding-bottom:2px;
+}
+.shortcut-scroll::-webkit-scrollbar{display:none}
+.sc-btn{
+  flex:0 0 auto;
+  background:#fff;
+  color:var(--dark);
+  border:1.5px solid var(--main);
+  border-radius:999px;
+  padding:7px 14px;
+  font-size:13px;
+  font-weight:bold;
+  cursor:pointer;
+  white-space:nowrap;
+  min-height:36px;
+  transition:background .15s,color .15s;
+}
+.sc-btn:hover,.sc-btn:active{background:var(--main);color:#fff}
+
+.acc-controls{
+  display:flex;
+  gap:8px;
+  justify-content:flex-end;
+  margin:8px 0 10px;
+  flex-wrap:wrap;
+}
+
+/* ---------- アコーディオン項目（block） ---------- */
+.block{
+  background:#fff;
+  border-radius:8px;
+  margin:12px 0;
+  box-shadow:0 1px 4px rgba(0,0,0,.08);
+  overflow:hidden;
+  scroll-margin-top:calc(var(--header-h) + 64px);
+  border:2px solid transparent;
+  transition:border-color .3s,box-shadow .3s;
+}
+.block.highlight{
+  border-color:var(--main);
+  box-shadow:0 0 0 3px rgba(215,0,15,.18);
+}
+.block-head{
+  margin:0;
+  background:var(--dark);
+  color:#fff;
+  font-size:15px;
+  font-weight:bold;
+  padding:13px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  cursor:pointer;
+  user-select:none;
+  transition:background .15s;
+}
+.block-head:active{background:#333}
+.block-head .arrow{
+  font-size:12px;
+  transition:transform .25s ease;
+  flex-shrink:0;
+  opacity:.9;
+}
+.block.open .block-head .arrow{transform:rotate(180deg)}
+.block-panel{
+  display:grid;
+  grid-template-rows:0fr;
+  transition:grid-template-rows .26s ease;
+}
+.block.open .block-panel{
+  grid-template-rows:1fr;
+}
+.block-inner{overflow:hidden}
+.block .bd{
+  padding:14px;
+  white-space:pre-wrap;
+  line-height:1.75;
+  font-size:15px;
+}
+.block img{
+  max-width:100%;
+  display:block;
+  margin:10px auto;
+  border-radius:6px;
+}
+.tools{
+  background:#fff8f8;
+  border-top:1px solid #f0d0d0;
+  padding:8px 12px;
+  margin:0;
+}
+
+/* ---------- 設定画面のヘルプボックス ---------- */
+.help-box{
+  background:#f8f9fa;
+  border:1px solid #e0e3e7;
+  border-radius:6px;
+  padding:10px 12px;
+  font-size:12px;
+  line-height:1.65;
+  color:#444;
+  margin:8px 0 10px;
+}
+.help-box ol{margin:4px 0 0;padding-left:18px}
+.help-box a{color:var(--main);font-weight:bold}
+
+/* ---------- ログイン ---------- */
+#login{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(135deg,#d7000f,#7a0008);
+  padding:16px;
+}
+#login .box{
+  width:100%;
+  max-width:340px;
+  text-align:center;
+  padding:24px 20px;
+}
+
+/* ---------- モーダル・ダイアログ・トースト ---------- */
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.55);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:50;
+  padding:10px;
+}
+.modal .box{
+  width:520px;
+  max-width:100%;
+  max-height:88vh;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  padding:18px 16px;
+}
+.modal h3{margin:0 0 10px;font-size:18px;border-bottom:2px solid var(--main);padding-bottom:6px}
+.modal h4{margin:14px 0 6px;font-size:15px;color:var(--main)}
+.hidden{display:none!important}
+.prog{font-size:12px;color:var(--main);font-weight:bold}
+label{font-size:13px;font-weight:bold;display:block;margin:10px 0 4px;color:#444}
+
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:20px;
+  transform:translateX(-50%);
+  background:rgba(34,34,34,.95);
+  color:#fff;
+  padding:10px 18px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:bold;
+  z-index:100;
+  box-shadow:0 4px 12px rgba(0,0,0,.25);
+  max-width:90vw;
+  text-align:center;
+}
+
+/* ---------- スマホ最適化 (600px以下) ---------- */
+@media (max-width:600px){
+  :root{--header-h:52px}
+  .hin{gap:4px;padding:7px 8px}
+  .logo{font-size:14px}
+  .logo small{font-size:9px}
+  .role{display:none}
+  .save-badge{display:none}
+  header button{padding:6px 7px;font-size:11px;min-height:34px}
+  main{padding:10px 10px 56px}
+  .grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+  .dt-title{font-size:19px}
+  .dt-head img{width:100%;max-height:240px}
+  .shortcut-bar{margin:10px -10px 8px;padding:7px 10px}
+  .sc-btn{padding:6px 12px;font-size:12px;min-height:34px}
+  .block{scroll-margin-top:calc(var(--header-h) + 56px)}
+  .block-head{padding:12px 12px;font-size:14px}
+  .block .bd{padding:12px;font-size:14px}
+  .btn{font-size:14px;padding:9px 12px}
+  .modal{padding:8px}
+  .modal .box{padding:16px 14px;max-height:90vh}
+}
+</style>
+</head>
+<body>
+
+<!-- ログイン画面 -->
+<div id="login">
+  <div class="box">
+    <div style="font-size:24px;font-weight:900;color:var(--main);margin-bottom:6px">スロット台メモ</div>
+    <p style="font-size:13px;color:#666;margin:0 0 14px">パスワードを入力してください</p>
+    <input type="password" id="pw" placeholder="パスワード" onkeydown="if(event.key==='Enter')login()">
+    <div class="row" style="justify-content:center;margin-top:14px">
+      <button type="button" class="btn" style="width:100%" onclick="login()">ログイン</button>
+    </div>
+    <div id="pwerr" style="color:var(--main);font-size:13px;margin-top:6px;min-height:18px"></div>
+    <div style="font-size:11px;color:#888;margin-top:8px" id="loginStatusText">端末保存モード</div>
+  </div>
+</div>
+
+<!-- メインアプリ -->
+<div id="app" class="hidden">
+  <header>
+    <div class="hin">
+      <div class="logo" onclick="showHome()">スロット台メモ<small>台ごとの情報まとめ</small></div>
+      <div class="sp"></div>
+      <span class="save-badge" id="syncBadge"><span class="save-dot local" id="syncDot"></span><span id="syncText">端末保存</span></span>
+      <span class="role" id="roleLbl"></span>
+      <button type="button" id="hdrSyncBtn" class="btn-hdr-sub hidden" onclick="loadFromCloud(true)" title="クラウドから最新データを読み込み">読込</button>
+      <button type="button" id="hdrSaveBtn" class="btn-save-hdr hidden" onclick="saveNow()">保存<span class="dirty-dot"></span></button>
+      <button type="button" id="setBtn" class="hidden" onclick="openSettings()">設定</button>
+      <button type="button" onclick="logout()">ログアウト</button>
+    </div>
+  </header>
+  <main id="view"></main>
+</div>
+
+<!-- 編集・設定モーダル -->
+<div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()">
+  <div class="box" id="modalBox"></div>
+</div>
+
+<!-- カスタム確認ダイアログ -->
+<div id="dialogModal" class="modal hidden" onclick="if(event.target===this)closeDialog(false)">
+  <div class="box" style="max-width:360px;text-align:center">
+    <p id="dialogMsg" style="font-size:15px;line-height:1.6;margin:6px 0 18px;white-space:pre-wrap"></p>
+    <div class="row" style="justify-content:center">
+      <button type="button" id="dialogCancel" class="btn g" onclick="closeDialog(false)">キャンセル</button>
+      <button type="button" id="dialogOk" class="btn" onclick="closeDialog(true)">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- トースト通知 -->
+<div id="toast" class="toast hidden"></div>
+
+<script>
+/* ---------- 定数・状態 ---------- */
+const KEY = 'slotmemo_data';
+const PKEY = 'slotmemo_pw';
+const ROLE_KEY = 'slotmemo_role_persistent';
+const CLOUD_KEY = 'slotmemo_jsonbin_cfg';
+
+let role = null; // 'view' | 'edit'
+let data = { machines: [] };
+let current = null;
+let openBlockSet = new Set();
+let dialogResolver = null;
+let toastTimer = null;
+let tmpThumb = null;
+let tmpImgs = [];
+let searchQuery = '';
+
+let hasUnsaved = false;
+let isSaving = false;
+let isSyncing = false;
+let pwCache = null;
+let cloudCfg = { binId: '', apiKey: '' };
+
+/* ---------- 通知・カスタムダイアログ（alert/confirm代替） ---------- */
+function notify(msg, ms = 2600) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.add('hidden'), ms);
+}
+function showAlert(msg) {
+  return new Promise(res => {
+    dialogResolver = res;
+    document.getElementById('dialogMsg').textContent = msg;
+    document.getElementById('dialogCancel').classList.add('hidden');
+    document.getElementById('dialogOk').textContent = '閉じる';
+    document.getElementById('dialogModal').classList.remove('hidden');
+  });
+}
+function showConfirm(msg) {
+  return new Promise(res => {
+    dialogResolver = res;
+    document.getElementById('dialogMsg').textContent = msg;
+    document.getElementById('dialogCancel').classList.remove('hidden');
+    document.getElementById('dialogOk').textContent = 'OK';
+    document.getElementById('dialogModal').classList.remove('hidden');
+  });
+}
+function closeDialog(result) {
+  document.getElementById('dialogModal').classList.add('hidden');
+  if (dialogResolver) {
+    const r = dialogResolver;
+    dialogResolver = null;
+    r(result);
+  }
+}
+
+/* ---------- ユーティリティ ---------- */
+async function sha(s) {
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+const esc = s => (s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const today = () => new Date().toISOString().slice(0, 10);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const isEd = () => role === 'edit';
+const hasCloudCfg = () => !!(cloudCfg.binId && cloudCfg.apiKey);
+
+/* ---------- 同期ステータス＆未保存表示UI更新 ---------- */
+function setSyncStatus(mode, text) {
+  const dot = document.getElementById('syncDot');
+  const txt = document.getElementById('syncText');
+  const loginTxt = document.getElementById('loginStatusText');
+  if (dot) dot.className = 'save-dot ' + mode;
+  if (txt) txt.textContent = text;
+  if (loginTxt) loginTxt.textContent = text;
+}
+
+function setUnsaved(flag) {
+  hasUnsaved = flag;
+  const hdrBtn = document.getElementById('hdrSaveBtn');
+  if (hdrBtn) {
+    hdrBtn.classList.toggle('dirty', flag);
+    hdrBtn.innerHTML = flag ? '保存*<span class="dirty-dot"></span>' : '保存<span class="dirty-dot"></span>';
+  }
+  const inlineBtns = document.querySelectorAll('.btn-save-inline');
+  inlineBtns.forEach(b => {
+    b.classList.toggle('dirty', flag);
+    b.textContent = flag ? '変更を保存 *' : (hasCloudCfg() ? 'クラウドに保存' : '保存');
+  });
+  const bar = document.getElementById('unsavedBar');
+  if (bar) bar.classList.toggle('hidden', !flag);
+
+  if (flag) {
+    setSyncStatus('dirty', '未保存の変更あり');
+  } else if (hasCloudCfg()) {
+    setSyncStatus('cloud', 'JSONBin連携中');
+  } else {
+    setSyncStatus('local', '端末に保存済み');
+  }
+}
+
+/* ---------- ローカル保存（設定・データ・パスワード） ---------- */
+function loadCloudCfg() {
+  try {
+    const raw = localStorage.getItem(CLOUD_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    cloudCfg = {
+      binId: (parsed?.binId || '').trim(),
+      apiKey: (parsed?.apiKey || '').trim()
+    };
+  } catch (_) {
+    cloudCfg = { binId: '', apiKey: '' };
+  }
+}
+function saveCloudCfgToStorage() {
+  try {
+    localStorage.setItem(CLOUD_KEY, JSON.stringify(cloudCfg));
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    const parsed = raw ? JSON.parse(raw) : { machines: [] };
+    data = (parsed && Array.isArray(parsed.machines)) ? parsed : { machines: [] };
+  } catch (_) {
+    data = { machines: [] };
+  }
+}
+function saveLocal() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data));
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function initLocalPw() {
+  try {
+    const raw = localStorage.getItem(PKEY);
+    if (!raw) {
+      pwCache = {
+        view: await sha('tokyogu-ru'),
+        edit: await sha('sukesanudon')
+      };
+      localStorage.setItem(PKEY, JSON.stringify(pwCache));
+    } else {
+      pwCache = JSON.parse(raw);
+    }
+  } catch (_) {
+    pwCache = {
+      view: await sha('tokyogu-ru'),
+      edit: await sha('sukesanudon')
+    };
+  }
+}
+
+/* ---------- JSONBin.io クラウド同期 ---------- */
+async function loadFromCloud(manual = false) {
+  if (!hasCloudCfg()) {
+    if (manual) notify('設定画面でBin IDとMaster Keyを入力してください');
+    return false;
+  }
+  if (isSyncing) return false;
+  isSyncing = true;
+  setSyncStatus('saving', '読込中…');
+
+  try {
+    const url = `https://api.jsonbin.io/v3/b/${encodeURIComponent(cloudCfg.binId)}/latest`;
+    const res = await fetch(url, {
+      method: 'GET',
+      headers: {
+        'X-Master-Key': cloudCfg.apiKey
+      }
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    const record = json && json.record ? json.record : null;
+
+    if (record && Array.isArray(record.machines)) {
+      data = { machines: record.machines };
+      saveLocal();
+      if (record.pw && record.pw.view && record.pw.edit) {
+        pwCache = record.pw;
+        try { localStorage.setItem(PKEY, JSON.stringify(pwCache)); } catch (_) {}
+      }
+      setUnsaved(false);
+      if (role) {
+        if (current) {
+          const found = data.machines.find(x => x.id === current.id);
+          if (found) showDetail(found.id, false);
+          else showHome(searchQuery);
+        } else {
+          showHome(searchQuery);
+        }
+      }
+      notify(manual ? 'クラウドから最新データを読み込みました' : 'クラウドから同期しました');
+      return true;
+    } else {
+      if (manual) notify('クラウドに有効なデータがまだありません（保存してください）', 3200);
+      setSyncStatus('cloud', 'JSONBin連携中');
+      return false;
+    }
+  } catch (e) {
+    setSyncStatus('local', '通信失敗（端末保存）');
+    notify('クラウドから読み込めなかったため端末データを使用します', 3200);
+    return false;
+  } finally {
+    isSyncing = false;
+  }
+}
+
+async function saveNow() {
+  if (isSaving) return;
+  isSaving = true;
+  setSyncStatus('saving', '保存中…');
+  const localOk = saveLocal();
+
+  if (!hasCloudCfg()) {
+    setUnsaved(false);
+    isSaving = false;
+    notify(localOk ? '端末に保存しました（クラウド未設定）' : '保存容量が上限に達しました。画像を減らしてください');
+    return;
+  }
+
+  try {
+    await initLocalPw();
+    const url = `https://api.jsonbin.io/v3/b/${encodeURIComponent(cloudCfg.binId)}`;
+    const payload = {
+      machines: data.machines,
+      pw: pwCache,
+      updatedAt: new Date().toISOString()
+    };
+    const res = await fetch(url, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Master-Key': cloudCfg.apiKey
+      },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    setUnsaved(false);
+    notify('クラウド（JSONBin）に保存しました');
+  } catch (e) {
+    setUnsaved(false);
+    setSyncStatus('local', '通信失敗（端末保存）');
+    notify('クラウド保存に失敗したため端末にのみ保存しました', 3400);
+  } finally {
+    isSaving = false;
+  }
+}
+
+/* ---------- 認証・ログイン維持 ---------- */
+async function login() {
+  await initLocalPw();
+  const pwInput = document.getElementById('pw').value;
+  const errEl = document.getElementById('pwerr');
+  errEl.textContent = '';
+
+  if (!pwInput) {
+    errEl.textContent = 'パスワードを入力してください';
+    return;
+  }
+
+  const p = pwCache || {
+    view: await sha('tokyogu-ru'),
+    edit: await sha('sukesanudon')
+  };
+
+  const h = await sha(pwInput);
+  if (h === p.edit) role = 'edit';
+  else if (h === p.view) role = 'view';
+  else {
+    errEl.textContent = 'パスワードが違います';
+    return;
+  }
+
+  try { localStorage.setItem(ROLE_KEY, role); } catch (_) {}
+  start();
+}
+
+function logout() {
+  if (hasUnsaved) {
+    showConfirm('未保存の変更があります。保存せずにログアウトしますか？').then(ok => {
+      if (!ok) return;
+      doLogout();
+    });
+    return;
+  }
+  doLogout();
+}
+function doLogout() {
+  try { localStorage.removeItem(ROLE_KEY); } catch (_) {}
+  role = null;
+  current = null;
+  hasUnsaved = false;
+  document.getElementById('pw').value = '';
+  document.getElementById('pwerr').textContent = '';
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('login').classList.remove('hidden');
+}
+
+function start() {
+  loadLocal();
+  document.getElementById('login').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('roleLbl').textContent = isEd() ? '編集モード' : '閲覧のみ';
+  document.getElementById('setBtn').classList.toggle('hidden', !isEd());
+  document.getElementById('hdrSaveBtn').classList.toggle('hidden', !isEd());
+  document.getElementById('hdrSyncBtn').classList.toggle('hidden', !hasCloudCfg());
+  setUnsaved(hasUnsaved);
+  showHome(searchQuery);
+
+  // クラウド設定があれば起動時に自動で最新データを取得
+  if (hasCloudCfg()) {
+    loadFromCloud(false);
+  }
+}
+
+/* ---------- 画像圧縮（容量節約のため強めにリサイズ・圧縮） ---------- */
+function readImg(file, max = 640, quality = 0.65) {
+  return new Promise(res => {
+    const r = new FileReader();
+    r.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const sc = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * sc));
+        c.height = Math.max(1, Math.round(img.height * sc));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', quality));
+      };
+      img.src = e.target.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+function pickFile(cb) {
+  const i = document.createElement('input');
+  i.type = 'file';
+  i.accept = 'image/*';
+  i.onchange = () => i.files[0] && cb(i.files[0]);
+  i.click();
+}
+
+/* ---------- ホーム画面 ---------- */
+function showHome(q = searchQuery) {
+  current = null;
+  searchQuery = q;
+  const ms = data.machines.filter(m =>
+    (m.name + (m.maker || '') + (m.tags || '')).toLowerCase().includes(q.toLowerCase())
+  );
+  const upd = [...data.machines]
+    .sort((a, b) => (b.updatedAt || b.updated || '').localeCompare(a.updatedAt || a.updated || ''))
+    .slice(0, 7);
+
+  const unsavedHtml = isEd() ? `
+    <div id="unsavedBar" class="unsaved-bar ${hasUnsaved ? '' : 'hidden'}">
+      <span>未保存の変更があります。「保存」を押して反映してください。</span>
+      <button type="button" class="btn s btn-save-inline ${hasUnsaved ? 'dirty' : ''}" onclick="saveNow()">${hasUnsaved ? '変更を保存 *' : (hasCloudCfg() ? 'クラウドに保存' : '保存')}</button>
+    </div>` : '';
+
+  document.getElementById('view').innerHTML = `
+    ${unsavedHtml}
+    <div class="row">
+      <input id="q" placeholder="台名・メーカー・タグで検索" value="${esc(q)}" oninput="filterHome(this.value)" style="flex:1;min-width:180px">
+      ${isEd() ? '<button type="button" class="btn" onclick="editMachine()">＋ 台を追加</button>' : ''}
+    </div>
+    <h2 class="sec">更新情報</h2>
+    <div class="box news"><ul>${upd.length ? upd.map(m => `
+      <li onclick="showDetail('${m.id}',true)"><span class="date">${esc(m.updated || '')}</span><span class="tag">パチスロ</span>
+      【${esc(m.name)}】${esc(m.lastNote || '情報を更新')}${m.updated === today() ? '<span class="new">NEW</span>' : ''}</li>`).join('')
+      : '<li style="cursor:default;color:#888">まだ台が登録されていません</li>'}</ul></div>
+    <h2 class="sec" id="listSecTitle">登録台一覧（${ms.length}）</h2>
+    <div class="grid" id="cardGrid">${renderCards(ms)}</div>`;
+}
+
+function renderCards(ms) {
+  if (!ms.length) return '<div style="grid-column:1/-1;color:#888;text-align:center;padding:24px 0">該当する台がありません</div>';
+  return ms.map(m => `
+    <div class="card" onclick="showDetail('${m.id}',true)">
+      <div class="th" style="${m.thumb ? `background-image:url(${m.thumb})` : ''}">${m.thumb ? '' : 'NO IMAGE'}</div>
+      <div class="nm">${esc(m.name)}</div>
+      <div class="mk">${esc(m.maker)} ${esc(m.tags)}</div>
+    </div>`).join('');
+}
+
+function filterHome(q) {
+  searchQuery = q;
+  const ms = data.machines.filter(m =>
+    (m.name + (m.maker || '') + (m.tags || '')).toLowerCase().includes(q.toLowerCase())
+  );
+  const grid = document.getElementById('cardGrid');
+  if (grid) grid.innerHTML = renderCards(ms);
+  const title = document.getElementById('listSecTitle');
+  if (title) title.textContent = `登録台一覧（${ms.length}）`;
+}
+
+/* ---------- 詳細画面（アコーディオン＋ショートカット目次バー） ---------- */
+function showDetail(id, resetFold = false) {
+  const m = data.machines.find(x => x.id === id);
+  if (!m) return showHome(searchQuery);
+  current = m;
+  if (resetFold) openBlockSet = new Set();
+  const blocks = m.blocks || [];
+  if (resetFold) window.scrollTo(0, 0);
+
+  const unsavedHtml = isEd() ? `
+    <div id="unsavedBar" class="unsaved-bar ${hasUnsaved ? '' : 'hidden'}">
+      <span>未保存の変更があります。「保存」を押して反映してください。</span>
+      <button type="button" class="btn s btn-save-inline ${hasUnsaved ? 'dirty' : ''}" onclick="saveNow()">${hasUnsaved ? '変更を保存 *' : (hasCloudCfg() ? 'クラウドに保存' : '保存')}</button>
+    </div>` : '';
+
+  const shortcutHtml = blocks.length ? `
+    <div class="shortcut-bar">
+      <div class="shortcut-scroll">
+        ${blocks.map((b, i) => `<button type="button" class="sc-btn" onclick="jumpToBlock(${i})">${esc(b.title || ('項目 ' + (i + 1)))}</button>`).join('')}
+      </div>
+    </div>` : '';
+
+  const accControlsHtml = blocks.length ? `
+    <div class="acc-controls">
+      <button type="button" class="btn w s" onclick="setAllBlocks(true)">▼ すべて開く</button>
+      <button type="button" class="btn g s" onclick="setAllBlocks(false)">▲ すべて閉じる</button>
+    </div>` : '';
+
+  document.getElementById('view').innerHTML = `
+    <div class="row" style="justify-content:space-between">
+      <button type="button" class="btn g s" onclick="showHome()">← 一覧へ</button>
+      ${isEd() ? `<button type="button" class="btn s btn-save-inline ${hasUnsaved ? 'dirty' : ''}" onclick="saveNow()">${hasUnsaved ? '変更を保存 *' : (hasCloudCfg() ? 'クラウドに保存' : '保存')}</button>` : ''}
+    </div>
+    ${unsavedHtml}
+    <div class="box">
+      <div class="dt-head">
+        ${m.thumb ? `<img src="${m.thumb}" alt="${esc(m.name)}">` : ''}
+        <div style="flex:1;min-width:200px">
+          <h1 class="dt-title">${esc(m.name)}</h1>
+          <div class="dt-meta">${esc(m.maker)}　${esc(m.tags)}　更新：${esc(m.updated || '')}</div>
+          ${m.desc ? `<p class="dt-desc">${esc(m.desc)}</p>` : ''}
+          ${isEd() ? `<div class="row" style="margin-top:12px">
+            <button type="button" class="btn s" onclick="editMachine('${m.id}')">台情報を編集</button>
+            <button type="button" class="btn g s" onclick="delMachine('${m.id}')">台を削除</button>
+          </div>` : ''}
+        </div>
+      </div>
+    </div>
+
+    ${shortcutHtml}
+    ${accControlsHtml}
+
+    <div id="blockList">
+      ${blocks.map((b, i) => `
+        <div class="block ${openBlockSet.has(i) ? 'open' : ''}" id="blk-${i}">
+          <h3 class="block-head" onclick="toggleBlock(${i})">
+            <span>${esc(b.title || ('項目 ' + (i + 1)))}</span>
+            <span class="arrow">▼</span>
+          </h3>
+          <div class="block-panel">
+            <div class="block-inner">
+              <div class="bd">${esc(b.text)}${(b.images || []).map(s => `<img src="${s}" alt="">`).join('')}</div>
+              ${isEd() ? `<div class="tools row">
+                <button type="button" class="btn s" onclick="editBlock(${i})">編集</button>
+                <button type="button" class="btn w s" onclick="moveBlock(${i},-1)">↑</button>
+                <button type="button" class="btn w s" onclick="moveBlock(${i},1)">↓</button>
+                <button type="button" class="btn g s" onclick="delBlock(${i})">削除</button>
+              </div>` : ''}
+            </div>
+          </div>
+        </div>`).join('')}
+    </div>
+
+    ${isEd() ? `
+      <div class="row" style="margin-top:16px">
+        <button type="button" class="btn" style="flex:1" onclick="editBlock()">＋ 項目を追加</button>
+        <button type="button" class="btn btn-save-inline ${hasUnsaved ? 'dirty' : ''}" style="flex:1" onclick="saveNow()">${hasUnsaved ? '変更を保存 *' : (hasCloudCfg() ? 'クラウドに保存' : '保存')}</button>
+      </div>` : ''}`;
+}
+
+function touchLocal(m, note) {
+  m.updated = today();
+  m.updatedAt = new Date().toISOString();
+  m.lastNote = note;
+  saveLocal();
+  setUnsaved(true);
+}
+
+function toggleBlock(i) {
+  const el = document.getElementById('blk-' + i);
+  if (!el) return;
+  if (openBlockSet.has(i)) {
+    openBlockSet.delete(i);
+    el.classList.remove('open');
+  } else {
+    openBlockSet.add(i);
+    el.classList.add('open');
+  }
+}
+
+function setAllBlocks(expand) {
+  const blocks = current?.blocks || [];
+  openBlockSet = new Set();
+  blocks.forEach((_, i) => {
+    const el = document.getElementById('blk-' + i);
+    if (expand) {
+      openBlockSet.add(i);
+      el?.classList.add('open');
+    } else {
+      el?.classList.remove('open');
+    }
+  });
+}
+
+function jumpToBlock(i) {
+  const el = document.getElementById('blk-' + i);
+  if (!el) return;
+  openBlockSet.add(i);
+  el.classList.add('open');
+  setTimeout(() => {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.classList.add('highlight');
+    setTimeout(() => el.classList.remove('highlight'), 1400);
+  }, 60);
+}
+
+/* ---------- モーダル ---------- */
+function openModal(h) {
+  document.getElementById('modalBox').innerHTML = h;
+  document.getElementById('modal').classList.remove('hidden');
+}
+function closeModal() {
+  document.getElementById('modal').classList.add('hidden');
+}
+
+/* ---------- 台の編集 ---------- */
+function editMachine(id) {
+  const m = id ? data.machines.find(x => x.id === id) : { name: '', maker: '', tags: '', desc: '', thumb: null };
+  tmpThumb = m.thumb;
+  openModal(`<h3>${id ? '台情報を編集' : '台を追加'}</h3>
+    <label>台名（題名）</label><input id="f_name" value="${esc(m.name)}">
+    <label>メーカー</label><input id="f_maker" value="${esc(m.maker)}">
+    <label>タグ（例：スマスロ / 6号機）</label><input id="f_tags" value="${esc(m.tags)}">
+    <label>説明文</label><textarea id="f_desc">${esc(m.desc)}</textarea>
+    <div class="row"><button type="button" class="btn w s" onclick="ocrTo('f_desc')">📷 画像から文字を読み取り</button><span class="prog" id="ocrp"></span></div>
+    <label>サムネイル画像</label>
+    <div class="row">
+      <button type="button" class="btn w s" onclick="pickThumb()">画像を選択</button>
+      ${m.thumb ? '<button type="button" class="btn g s" onclick="clearThumb()">画像を削除</button>' : ''}
+    </div>
+    <img id="tprev" src="${m.thumb || ''}" style="max-width:160px;border-radius:6px;margin-top:4px;${m.thumb ? '' : 'display:none'}">
+    <div class="row" style="justify-content:flex-end;margin-top:14px">
+      <button type="button" class="btn g" onclick="closeModal()">キャンセル</button>
+      <button type="button" class="btn" onclick="saveMachine('${id || ''}')">反映する</button>
+    </div>`);
+}
+
+function pickThumb() {
+  pickFile(async f => {
+    tmpThumb = await readImg(f, 520, 0.65);
+    const p = document.getElementById('tprev');
+    if (p) { p.src = tmpThumb; p.style.display = 'block'; }
+  });
+}
+
+function clearThumb() {
+  tmpThumb = null;
+  const p = document.getElementById('tprev');
+  if (p) { p.src = ''; p.style.display = 'none'; }
+}
+
+function saveMachine(id) {
+  const v = k => document.getElementById('f_' + k).value.trim();
+  if (!v('name')) return showAlert('台名を入力してください');
+
+  let m = id ? data.machines.find(x => x.id === id) : null;
+  if (!m) {
+    m = { id: uid(), blocks: [] };
+    data.machines.push(m);
+  }
+  Object.assign(m, {
+    name: v('name'),
+    maker: v('maker'),
+    tags: v('tags'),
+    desc: v('desc'),
+    thumb: tmpThumb
+  });
+
+  touchLocal(m, id ? '台情報を更新' : '新規追加');
+  closeModal();
+  notify('編集を反映しました。「保存」で確定します');
+  showDetail(m.id, !id);
+}
+
+async function delMachine(id) {
+  if (!await showConfirm('この台を削除しますか？')) return;
+  data.machines = data.machines.filter(x => x.id !== id);
+  saveLocal();
+  setUnsaved(true);
+  notify('台を削除しました。「保存」で確定します');
+  showHome(searchQuery);
+}
+
+/* ---------- ブロック（項目）編集 ---------- */
+function editBlock(i) {
+  const b = i !== undefined ? current.blocks[i] : { title: '', text: '', images: [] };
+  tmpImgs = [...(b.images || [])];
+  openModal(`<h3>${i !== undefined ? '項目を編集' : '項目を追加'}</h3>
+    <label>見出し（例：天井・やめどき・設定差）</label><input id="b_title" value="${esc(b.title)}">
+    <label>本文</label><textarea id="b_text" style="min-height:160px">${esc(b.text)}</textarea>
+    <div class="row"><button type="button" class="btn w s" onclick="ocrTo('b_text')">📷 画像から文字を読み取り</button><span class="prog" id="ocrp"></span></div>
+    <label>画像</label>
+    <div class="row"><button type="button" class="btn w s" onclick="addBlockImg()">＋ 画像を追加</button></div>
+    <div id="imgs"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px">
+      <button type="button" class="btn g" onclick="closeModal()">キャンセル</button>
+      <button type="button" class="btn" onclick="saveBlock(${i !== undefined ? i : -1})">反映する</button>
+    </div>`);
+  renderImgs();
+}
+
+function addBlockImg() {
+  pickFile(async f => {
+    tmpImgs.push(await readImg(f, 640, 0.65));
+    renderImgs();
+  });
+}
+
+function renderImgs() {
+  const el = document.getElementById('imgs');
+  if (!el) return;
+  el.innerHTML = tmpImgs.map((s, k) => `
+    <div style="display:inline-block;position:relative;margin:4px">
+      <img src="${s}" style="height:80px;border-radius:6px">
+      <button type="button" class="btn g s" style="position:absolute;top:2px;right:2px;min-height:24px;padding:2px 6px;font-size:12px" onclick="removeBlockImg(${k})">×</button>
+    </div>`).join('');
+}
+
+function removeBlockImg(k) {
+  tmpImgs.splice(k, 1);
+  renderImgs();
+}
+
+function saveBlock(i) {
+  if (!current) return;
+  const b = {
+    title: document.getElementById('b_title').value.trim(),
+    text: document.getElementById('b_text').value,
+    images: [...tmpImgs]
+  };
+  current.blocks = current.blocks || [];
+  if (i >= 0) {
+    current.blocks[i] = b;
+    openBlockSet.add(i);
+  } else {
+    current.blocks.push(b);
+    openBlockSet.add(current.blocks.length - 1);
+  }
+  touchLocal(current, (b.title || '項目') + 'を' + (i >= 0 ? '更新' : '追加'));
+  closeModal();
+  notify('項目を反映しました。「保存」で確定します');
+  showDetail(current.id, false);
+}
+
+function moveBlock(i, d) {
+  if (!current) return;
+  const a = current.blocks;
+  const j = i + d;
+  if (j < 0 || j >= a.length) return;
+  [a[i], a[j]] = [a[j], a[i]];
+  const hasI = openBlockSet.has(i), hasJ = openBlockSet.has(j);
+  if (hasI) openBlockSet.add(j); else openBlockSet.delete(j);
+  if (hasJ) openBlockSet.add(i); else openBlockSet.delete(i);
+  saveLocal();
+  setUnsaved(true);
+  showDetail(current.id, false);
+}
+
+async function delBlock(i) {
+  if (!current) return;
+  if (!await showConfirm('この項目を削除しますか？')) return;
+  current.blocks.splice(i, 1);
+  openBlockSet.clear();
+  touchLocal(current, '項目を削除');
+  notify('項目を削除しました。「保存」で確定します');
+  showDetail(current.id, false);
+}
+
+/* ---------- OCR（画像から文字読み取り） ---------- */
+function ocrTo(target) {
+  pickFile(async f => {
+    const p = document.getElementById('ocrp');
+    if (typeof Tesseract === 'undefined') {
+      if (p) p.textContent = '読み取り機能を読み込めません（ネット接続を確認）';
+      return;
+    }
+    if (p) p.textContent = '読み取り中… 0%';
+    try {
+      const r = await Tesseract.recognize(f, 'jpn+eng', {
+        logger: m => {
+          if (m.status === 'recognizing text' && p) {
+            p.textContent = '読み取り中… ' + Math.round(m.progress * 100) + '%';
+          }
+        }
+      });
+      const txt = r.data.text.replace(/(?<=[ぁ-んァ-ヶ一-龠])\s+(?=[ぁ-んァ-ヶ一-龠])/g, '').trim();
+      const t = document.getElementById(target);
+      if (t) t.value += (t.value ? '\n' : '') + txt;
+      if (p) p.textContent = '読み取り完了（内容を確認・修正してください）';
+    } catch (_) {
+      if (p) p.textContent = '読み取りに失敗しました';
+    }
+  });
+}
+
+/* ---------- 設定（JSONBinクラウド同期・パスワード変更・JSONバックアップ） ---------- */
+function openSettings() {
+  openModal(`<h3>設定</h3>
+
+    <h4>クラウド同期設定（JSONBin.io）</h4>
+    <div class="help-box">
+      <strong>3ステップで設定完了：</strong>
+      <ol>
+        <li><a href="https://jsonbin.io/" target="_blank" rel="noopener">jsonbin.io</a> に無料登録してログイン</li>
+        <li>「Create Bin」から適当なJSON（例：<code>{"machines":[]}</code>）でBinを作成</li>
+        <li>表示された <strong>Bin ID</strong> とメニューの「API Keys」にある <strong>X-Master-Key</strong> を下に貼り付けて保存</li>
+      </ol>
+    </div>
+    <label>Bin ID</label>
+    <input id="c_bin" type="text" placeholder="例：675abc123def456789012345" value="${esc(cloudCfg.binId)}">
+    <label>X-Master-Key（APIキー）</label>
+    <input id="c_key" type="password" placeholder="$2a$10$..." value="${esc(cloudCfg.apiKey)}">
+    <div class="row">
+      <button type="button" class="btn s" onclick="saveCloudCfg()">クラウド設定を保存</button>
+      <button type="button" class="btn w s" onclick="loadFromCloud(true)">今すぐクラウドから読み込み</button>
+      <button type="button" class="btn d s" onclick="saveNow()">今すぐクラウドへ保存</button>
+    </div>
+
+    <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+    <h4>パスワード管理</h4>
+    <label>閲覧用パスワードを変更</label><input id="s_view" type="text" placeholder="新しいパスワード（空欄なら変更しない）">
+    <label>編集用パスワードを変更</label><input id="s_edit" type="text" placeholder="新しいパスワード（空欄なら変更しない）">
+    <div class="row"><button type="button" class="btn s" onclick="changePw()">パスワードを保存</button></div>
+
+    <hr style="border:none;border-top:1px solid var(--line);margin:16px 0">
+    <h4>データのバックアップ・共有（JSON）</h4>
+    <div class="row">
+      <button type="button" class="btn w s" onclick="exportData()">データ書き出し（JSON）</button>
+      <button type="button" class="btn w s" onclick="importData()">データ読み込み（JSON）</button>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px">
+      <button type="button" class="btn g" onclick="closeModal()">閉じる</button>
+    </div>`);
+}
+
+function saveCloudCfg() {
+  cloudCfg.binId = document.getElementById('c_bin').value.trim();
+  cloudCfg.apiKey = document.getElementById('c_key').value.trim();
+  saveCloudCfgToStorage();
+  const syncBtn = document.getElementById('hdrSyncBtn');
+  if (syncBtn) syncBtn.classList.toggle('hidden', !hasCloudCfg());
+  setUnsaved(hasUnsaved);
+  if (hasCloudCfg()) {
+    notify('クラウド設定を保存しました。「読込」または「保存」が使えます');
+  } else {
+    notify('クラウド設定をクリアしました（端末保存モード）');
+  }
+}
+
+async function changePw() {
+  await initLocalPw();
+  const p = { ...pwCache };
+  const v = document.getElementById('s_view').value.trim();
+  const e = document.getElementById('s_edit').value.trim();
+  if (!v && !e) return showAlert('変更するパスワードを入力してください');
+  if (v && e && v === e) return showAlert('閲覧用と編集用は別のパスワードにしてください');
+
+  if (v) p.view = await sha(v);
+  if (e) p.edit = await sha(e);
+  pwCache = p;
+  try { localStorage.setItem(PKEY, JSON.stringify(p)); } catch (_) {}
+  setUnsaved(true);
+  closeModal();
+  notify('パスワードを変更しました。「保存」でクラウドにも反映できます');
+}
+
+function exportData() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  a.download = 'slotmemo_' + today() + '.json';
+  a.click();
+  notify('JSONデータを書き出しました');
+}
+
+function importData() {
+  const i = document.createElement('input');
+  i.type = 'file';
+  i.accept = '.json';
+  i.onchange = () => {
+    const file = i.files[0];
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = async e => {
+      try {
+        const d = JSON.parse(e.target.result);
+        if (!d || !Array.isArray(d.machines)) throw new Error('invalid');
+        if (!await showConfirm(`現在のデータを上書きして ${d.machines.length} 台を読み込みますか？`)) return;
+        data = d;
+        saveLocal();
+        setUnsaved(true);
+        closeModal();
+        notify('データを読み込みました。「保存」でクラウドにも反映できます');
+        showHome(searchQuery);
+      } catch (_) {
+        showAlert('ファイル形式が正しくありません');
+      }
+    };
+    r.readAsText(file);
+  };
+  i.click();
+}
+
+/* ---------- 起動 ---------- */
+(async () => {
+  loadCloudCfg();
+  await initLocalPw();
+  loadLocal();
+  setSyncStatus(hasCloudCfg() ? 'cloud' : 'local', hasCloudCfg() ? 'JSONBin連携中' : '端末保存モード');
+  let savedRole = null;
+  try { savedRole = localStorage.getItem(ROLE_KEY); } catch (_) {}
+  if (savedRole === 'edit' || savedRole === 'view') {
+    role = savedRole;
+    start();
+  }
+})();
+</script>
+</body>
+</html>
